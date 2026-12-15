@@ -2,8 +2,9 @@
 
 <div align="center">
 
-# 让你的简历，被 AI 看到
-### 让机会与人才自然相遇
+# 海珀网 HiPo Work CLI
+
+### 事业单位、公务员、教师、医护招聘信息汇总与订阅工具
 
 [![PyPI](https://img.shields.io/pypi/v/hipowork-cli?color=blue)](https://pypi.org/project/hipowork-cli/)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue)](https://www.python.org/)
@@ -12,7 +13,7 @@
 
 [中文文档](README.md) · [English](README_EN.md)
 
-**官网：** [https://hipowork.com](https://hipowork.com) · [https://www.hipowork.com](https://www.hipowork.com)  
+**官网：** [https://hipowork.com](https://hipowork.com)  
 **远程 MCP 服务：** `https://mcp.hipowork.com/mcp`  
 **API 服务端点：** `https://api.hipowork.com`
 
@@ -20,24 +21,23 @@
 
 ---
 
-## 🌟 平台理念
+## 🌟 平台定位
 
-在传统的招聘求职中，优秀的简历常常沉睡在静态文档或封闭的简历库中，被动等待死板的关键词匹配。
+海珀网（HiPo Work）是事业单位、公务员、教师、医护**招聘信息汇总与检索工具**。
 
-**HiPo Work** 致力于改变这一现状：
-- **把简历沉淀为高精度语义资产**：通过 Agent 或客户端工具，求职者的专业技能、独立项目经验、工作职责与落地成果被全量结构化沉淀并生成向量。
-- **让你的简历被 AI 工具随时检索**：不管是 Claude Code、Cursor、OpenAI CodeX、Hermes Agent 还是企业招聘 Agent，都能在秒级通过工具精准检索、评估与连接候选人。
-- **让机会与人才自然相遇**：不再需要海投或盲目筛选，基于真实项目深度与核心能力，实现招聘方与求职者的双向精准触达。
+- **汇总公开信息**：持续整理各招聘单位官方网站公开发布的公告，形成岗位、单位、地区、类别、人数、学历、截止日期和原文链接等结构化信息。
+- **按条件检索与订阅**：按城市、岗位类别与细分方向筛选，并通过邮件提醒订阅范围内的新公告。
+- **合规边界**：不提供职业中介、职业指导或简历代投服务，不参与任何招聘录用环节；所有信息以招聘单位官网原文为准。
 
 ---
 
 ## 🔗 相关生态与公开仓库
 
-HiPo Work 提供了完整的 Agent 原生招聘生态，涵盖命令行工具、MCP 服务与 Web 控制台：
+HiPo Work 生态仓库包括命令行工具、MCP 服务和官网前端：
 
 | 项目 / 平台 | 链接 | 说明 |
 |------------|------|------|
-| **官方网站** | [hipowork.com](https://hipowork.com) | 包含求职者中心、招聘方控制台、岗位发布与语义匹配演示 |
+| **官方网站** | [hipowork.com](https://hipowork.com) | 事业单位、公务员、教师、医护岗位汇总与订阅工具 |
 | **hipowork-cli**（本项目） | [github.com/sexylin/hipowork-cli](https://github.com/sexylin/hipowork-cli) | 客户端命令行工具集（PyPI: `pip install hipowork-cli`），提供 `hipo` 与 `hipowork-cli` 终端命令 |
 | **hipo-mcp** | [github.com/sexylin/hipo-mcp](https://github.com/sexylin/hipo-mcp) | 远程 MCP 服务端，遵循 Model Context Protocol 标准，支持 OAuth 2.0 (PKCE) |
 | **MCP Registry** | `io.github.sexylin/hipo-work` | MCP 官方 Registry 认证注册服务坐标 |
@@ -86,7 +86,7 @@ hipo accounts list   # 查看已登录的多账户（支持多邮箱、多角色
 ### 3. 日常使用
 
 ```bash
-# 求职者：根据简历智能匹配在招岗位
+# 求职者：根据简历匹配在招岗位
 hipo match-jobs
 
 # 求职者：导入结构化简历并上传本地附件

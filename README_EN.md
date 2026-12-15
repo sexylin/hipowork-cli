@@ -2,8 +2,9 @@
 
 <div align="center">
 
-# Make Your Resume Seen by AI
-### Where Opportunities Meet Talent Naturally
+# HiPo Work CLI
+
+### Public-sector job information aggregation and subscription tools
 
 [![PyPI](https://img.shields.io/pypi/v/hipowork-cli?color=blue)](https://pypi.org/project/hipowork-cli/)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue)](https://www.python.org/)
@@ -12,7 +13,7 @@
 
 [中文文档](README.md) · [English](README_EN.md)
 
-**Official Website:** [https://hipowork.com](https://hipowork.com) · [https://www.hipowork.com](https://www.hipowork.com)  
+**Official Website:** [https://hipowork.com](https://hipowork.com)  
 **Remote MCP Endpoint:** `https://mcp.hipowork.com/mcp`  
 **API Endpoint:** `https://api.hipowork.com`
 
@@ -20,14 +21,13 @@
 
 ---
 
-## 🌟 Philosophy
+## 🌟 Platform Positioning
 
-In traditional recruitment, outstanding resumes often sit dormant in static files or closed talent pools, passively waiting for rigid keyword matching.
+HiPo Work is a **public-sector job information aggregation and retrieval tool** covering public institutions, civil service, teaching, and healthcare roles.
 
-**HiPo Work** is built to change this paradigm:
-- **Transform Resumes into High-Precision Semantic Assets**: Via AI agents or CLI tools, candidates' technical skills, standalone project experiences, responsibilities, and key achievements are fully structured and embedded into semantic vectors.
-- **Make Your Resume Instantly Searchable by AI Tools**: Whether it's Claude Code, Cursor, OpenAI Codex, Hermes Agent, or enterprise recruiting agents, candidates can be accurately discovered, evaluated, and contacted within seconds through tool calls.
-- **Where Opportunities Meet Talent Naturally**: Say goodbye to blind mass applications and noisy screening. Based on verified project depth and core competencies, employers and candidates achieve two-way, high-relevance matching.
+- **Aggregate public announcements**: It continuously organizes recruitment notices published on official employer websites into structured fields such as role, employer, location, category, headcount, education, deadline, and the original announcement URL.
+- **Filter and subscribe**: Users can filter by city, category, and specialization, then receive email reminders for newly published matching announcements.
+- **Compliance boundary**: It does not provide employment-agency services, career guidance, or resume submission services, and it does not participate in any recruitment or selection process. The original employer announcement always prevails.
 
 ---
 
@@ -37,7 +37,7 @@ HiPo Work delivers a complete Agent-native recruitment ecosystem, spanning CLI t
 
 | Project / Platform | Link | Description |
 |---|---|---|
-| **Official Website** | [hipowork.com](https://hipowork.com) | Candidate portal, employer console, job management, and semantic matching demo |
+| **Official Website** | [hipowork.com](https://hipowork.com) | Public-sector job aggregation and subscription tool |
 | **hipowork-cli** (This Repo) | [github.com/sexylin/hipowork-cli](https://github.com/sexylin/hipowork-cli) | Client CLI toolkit (PyPI: `pip install hipowork-cli`), providing `hipo` and `hipowork-cli` entrypoints |
 | **hipo-mcp** | [github.com/sexylin/hipo-mcp](https://github.com/sexylin/hipo-mcp) | Remote MCP server implementing Model Context Protocol with OAuth 2.0 (PKCE) |
 | **MCP Registry** | `io.github.sexylin/hipo-work` | Officially registered MCP coordinates on the Model Context Protocol Registry |
