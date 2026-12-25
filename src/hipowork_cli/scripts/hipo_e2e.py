@@ -3,9 +3,7 @@
 默认只做只读操作，不写数据。步骤：
 1. 检查本地 token 仓库（无 token 提示先授权）
 2. 与 MCP 服务建立会话（initialize + list_tools）
-3. 按角色调用一个只读工具验证鉴权链路
-   - employer: get_stats（平台统计）
-   - candidate: match_jobs_for_me（岗位匹配）
+3. 调用 search_jobs（岗位检索）验证鉴权链路
 
 用法：
   python3 hipo_e2e.py
@@ -28,7 +26,7 @@ from hipo_auth import (
 
 
 def _check_token(store: TokenStore) -> str | None:
-    from hipo_mcp_client import get_access_token
+    from hipo_auth import get_access_token
     return get_access_token(store)
 
 
@@ -76,7 +74,7 @@ async def _mcp_smoke(role: str | None) -> int:
         token_endpoint_auth_method="none",
         grant_types=["authorization_code", "refresh_token"],
         response_types=["code"],
-        scope="profile candidate:read candidate:write employer:read employer:write",
+        scope="profile candidate:read employer:read",
     )
     oauth = OAuthClientProvider(
         server_url=DEFAULT_MCP_URL,
@@ -94,15 +92,11 @@ async def _mcp_smoke(role: str | None) -> int:
                 names = [t.name for t in tools.tools]
                 print(f"  ✅ TOOLS ({len(names)}): {', '.join(names)}")
 
-                tool_name = None
-                if role == "employer":
-                    tool_name = "get_stats"
-                else:
-                    tool_name = "match_jobs_for_me"
+                tool_name = "search_jobs"
                 if tool_name not in names:
                     print(f"  ⚠️ 工具 {tool_name} 不在列表中，跳过工具调用。")
                     return 1
-                result = await session.call_tool(tool_name, {})
+                result = await session.call_tool(tool_name, {"limit": 3})
                 print(f"  ✅ 调用 {tool_name} 成功: {str(result)[:300]}")
                 return 0
 

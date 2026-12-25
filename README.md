@@ -50,8 +50,6 @@ HiPo Work 生态仓库包括命令行工具、MCP 服务和官网前端：
 # 从 PyPI 安装（推荐，要求 Python 3.10+）
 pip install hipowork-cli
 
-# 可选：支持本地简历 PDF 文本提取依赖
-pip install hipowork-cli[resume]
 ```
 
 安装完成后系统提供两个完全等价的命令行入口：`hipo` 与 `hipowork-cli`。
@@ -86,17 +84,17 @@ hipo accounts list   # 查看已登录的多账户（支持多邮箱、多角色
 ### 3. 日常使用
 
 ```bash
-# 求职者：根据简历匹配在招岗位
-hipo match-jobs
+# 按城市查在招岗位
+hipo search-jobs --city 成都
 
-# 求职者：导入结构化简历并上传本地附件
-hipo resume-import --json my_resume.json --attachment my_resume.pdf
+# 按城市 + 岗位类别
+hipo search-jobs --city 成都 --role 中小学教师
 
-# 招聘方：发布招聘岗位
-hipo publish-job --json examples/job.example.json
+# 按省份 + 类别 + 专科方向
+hipo search-jobs --province 四川 --role 临床医师 --keyword 心内科
 
-# 招聘方：自然语言搜索候选人
-hipo search "成都 5年经验 熟悉Solidity和Go的全栈"
+# 看有哪些类别 / 城市可查
+hipo jobs-meta
 ```
 
 ---
@@ -113,55 +111,40 @@ hipo search "成都 5年经验 熟悉Solidity和Go的全栈"
 | `hipo token-sync [--refresh]` | 导出 Token 供浏览器前端调试使用（Base64 格式） |
 | `hipo accounts list/current/switch/delete` | 多账户管理（支持多个角色与邮箱多凭据隔离存储） |
 
-### 求职者（Candidate）
+### 岗位检索
 | 命令 | 说明 |
 |---|---|
-| `hipo match-jobs [--json]` | 根据我的简历匹配全平台岗位，输出按匹配度排序的列表及多维度评分 |
-| `hipo resume-extract <file.pdf> [--out x.txt]` | 本地提取简历文本（支持 PDF、DOCX、TXT） |
-| `hipo resume-validate <resume.json>` | 导入前校验 JSON 结构（包括 duration_months、projects 完整性等） |
-| `hipo resume-import --json <resume.json> [--attachment file.pdf]` | **核心推荐**：直接导入本地结构化简历，支持携带原件附件存档 |
-| `hipo resume-import --text <resume.txt>` | 传入简历纯文本，走平台后端 AI 服务解析后导入 |
+| `hipo search-jobs [--city 成都] [--province 四川] [--role 中小学教师] [--keyword 心内科] [--limit 50] [--json]` | **按城市 + 岗位类别检索在招岗位**（对应 MCP 工具 `search_jobs`）。返回匹配总数 `total`、`subscribed`（是否已订阅）、`items`（标题 / 招聘单位 / 城市 / 省份 / 岗位类别 / 学历 / 招聘人数 / 发布与截止日期 / 原始公告链接） |
+| `hipo jobs-meta [--json]` | 岗位库概览：在招岗位总数、各类别数量（`roleCounts`）、各城市数量（`cityCounts`，返回前 60）。对应 MCP 工具 `jobs_meta` |
 
-### 招聘方（Employer）
-| 命令 | 说明 |
-|---|---|
-| `hipo company create --name "公司名" [--desc "简介"] [--default]` | 创建企业主体信息（支持设置默认企业） |
-| `hipo company set-default <company_id>` | 将指定企业主体设为默认企业 |
-| `hipo company list` | 查看当前招聘方名下的所有企业主体列表及默认企业 |
-| `hipo publish-job --title x --text "..." [--salary-currency USDT] [--json file]` | 发布招聘需求（支持多币种 CNY/USDT/USD/EUR/GBP/AUD/SGD、结构化条件与面议设置） |
-| `hipo close-job <job_id>` | 关闭已发布的职位（关闭后不再被候选人检索或参与匹配） |
-| `hipo search "自然语言描述" [--max n]` | 自然语言直接检索候选人人格与经历 |
-| `hipo match-candidates --text "..." / --json cond.json / --job <id>` | 结构化多维度候选人匹配（支持技能硬过滤与向量语义检索） |
-| `hipo market --keyword python [--industry tech]` | 技能与行业人才市场供需热度分析 |
-| `hipo stats` | 平台统计概览（在招职位、人才分布等） |
+> **免费 / 订阅差异**：未订阅用户调用 `search-jobs` 只返回**前 3 条**，并提示订阅；已订阅用户（有效会员 / 有效同类岗位订阅）返回全部匹配岗位（受 `--limit` 限制，最大 200）。
+>
+> 与 [hipo-mcp](https://github.com/sexylin/hipo-mcp) 的 `search_jobs` / `jobs_meta` 是同一套后端能力，CLI 通过 MCP 协议调用（用本地 OAuth token 鉴权）。
 
 ### 运维与端到端诊断
 | 命令 | 说明 |
 |---|---|
-| `hipo healthcheck` | 一键体检：检查 API / MCP / OAuth metadata / Embedding 全链路连通性 |
-| `hipo e2e` | 完整端到端冒烟测试：Token 校验 → REST /auth/me → MCP 会话 → 受保护工具调用 |
+| `hipo healthcheck` | 一键体检：检查 API / MCP / OAuth metadata 全链路连通性 |
+| `hipo e2e` | 完整端到端冒烟测试：Token 校验 → REST /auth/me → MCP 会话 → `search_jobs` 调用 |
 
 > 任意命令均可添加 `--help` 查看完整参数；大部分命令支持 `--json` 输出结构化数据，方便与自动化脚本结合。
 
 ---
 
-## 📄 简历导入的最佳实践
-
-### 1. 推荐方式：`--json`（带独立项目经历与原始附件）
-使用你本地的 LLM 或 Agent 将简历提炼为结构化 JSON（参考 `examples/resume.example.json`），重点保留：
-- **`projects`**：独立作品、开源项目、商业落地专项等（作为一等公民数据独立呈现）；
-- **`work_experiences`**：职责、成果、技术栈及精确的 `duration_months`（用于累计工作年限）；
-- **`--attachment`**：携带本地原始 PDF/Word 附件，自动上传加密存储并供招聘方预览。
+## 🧪 使用示例
 
 ```bash
-hipo resume-import --json my_resume.json --attachment my_resume.pdf
-```
+# 1) 授权
+hipo login
 
-### 2. 文本解析方式：`--text`
-如果你不想手动组织 JSON，也可以直接提取文本由后端 AI 统一解析：
-```bash
-hipo resume-extract my_resume.pdf --out resume.txt
-hipo resume-import --text resume.txt
+# 2) 看可查的城市和类别
+hipo jobs-meta
+
+# 3) 查成都的中小学教师岗位
+hipo search-jobs --city 成都 --role 中小学教师
+
+# 4) 查全国心内科医师岗位（JSON 输出，便于脚本处理）
+hipo search-jobs --role 临床医师 --keyword 心内科 --json
 ```
 
 ---
@@ -173,7 +156,7 @@ git clone git@github.com:sexylin/hipowork-cli.git
 cd hipowork-cli
 
 python3 -m venv .venv
-.venv/bin/pip install -e .[resume]
+.venv/bin/pip install -e .
 
 # 运行完整单元测试套件
 .venv/bin/python -m unittest discover -s tests

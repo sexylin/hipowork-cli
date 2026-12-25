@@ -38,32 +38,32 @@ TEMPLATE_PATH = Path(__file__).resolve().parent.parent / "templates" / "success.
 # 成功页按角色填充的文案
 ROLE_HINTS = {
     "employer": {
-        "primary": "发布岗位 · 匹配候选人 · 市场分析",
+        "primary": "岗位检索 · 按城市与岗位类别查在招岗位",
         "steps": [
-            "让 Agent 调用 publish_job，发布第一个招聘岗位",
-            "用 search_candidates / match_candidates 智能匹配候选人",
-            "用 market_analysis 查看人才供需趋势",
+            "授权完成，回到终端即可使用 hipo search-jobs 检索岗位",
+            "用 hipo jobs-meta 查看岗位库概览（类别 / 城市）",
+            "让 Agent 调用 search_jobs 按条件查岗位",
         ],
     },
     "candidate": {
-        "primary": "导入简历 · 管理求职档案",
+        "primary": "岗位检索 · 按城市与岗位类别查在招岗位",
         "steps": [
-            "让 Agent 调用 import_resume，导入你的简历",
-            "Agent 会解析出工作经历、项目经历、教育经历",
-            "用 match_jobs_for_me 查看为你匹配的岗位",
+            "授权完成，回到终端即可使用 hipo search-jobs 检索岗位",
+            "例如 hipo search-jobs --city 成都 --role 中小学教师",
+            "让 Agent 调用 search_jobs 按条件查岗位",
         ],
     },
     "default": {
-        "primary": "在客户端中直接向 Agent 下达任务即可",
+        "primary": "岗位检索 · 按城市与岗位类别查在招岗位",
         "steps": [
-            "求职者：让 Agent 导入你的简历（import_resume）",
-            "招聘方：让 Agent 发布岗位、匹配候选人",
+            "授权完成，回到终端即可使用 hipo search-jobs 检索岗位",
+            "用 hipo jobs-meta 查看可查的类别与城市",
             "回到客户端，Agent 已自动获得访问权限",
         ],
     },
 }
 
-SCOPES = "profile candidate:read candidate:write employer:read employer:write"
+SCOPES = "profile candidate:read employer:read"
 
 
 class CallbackServer:
@@ -226,7 +226,7 @@ async def run(port: int, role: str, email: str) -> int:
                         print(f"  ⚠️ 打开 Web 登录态失败（不影响 CLI 授权）：{type(exc).__name__}: {str(exc)[:200]}")
 
                     print("\n✅ 授权完成，token 已保存到本地仓库。")
-                    print("   后续可用 hipo_token_status.py / hipo_token_sync.py / hipo_mcp_client.py 复用。")
+                    print("   后续可用 hipo_token_status.py / hipo_token_sync.py / hipo search-jobs 复用。")
                     return 0
     except Exception as exc:
         print(f"授权失败: {type(exc).__name__}: {str(exc)[:800]}")

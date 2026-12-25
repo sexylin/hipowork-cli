@@ -49,9 +49,6 @@ HiPo Work delivers a complete Agent-native recruitment ecosystem, spanning CLI t
 ```bash
 # Install from PyPI (Recommended, Python 3.10+ required)
 pip install hipowork-cli
-
-# Optional: with local resume PDF text extraction support
-pip install hipowork-cli[resume]
 ```
 
 After installation, both `hipo` and `hipowork-cli` are available as equivalent commands in your shell.
@@ -86,17 +83,17 @@ hipo accounts list   # List saved accounts (supports seamless switching between 
 ### 3. Everyday Usage
 
 ```bash
-# Candidate: match active jobs based on your resume
-hipo match-jobs
+# Search open jobs by city
+hipo search-jobs --city 成都
 
-# Candidate: import structured resume with local attachment
-hipo resume-import --json my_resume.json --attachment my_resume.pdf
+# By city + job category
+hipo search-jobs --city 成都 --role 中小学教师
 
-# Employer: publish an open position
-hipo publish-job --json examples/job.example.json
+# By province + category + specialty keyword
+hipo search-jobs --province 四川 --role 临床医师 --keyword 心内科
 
-# Employer: search candidates using natural language
-hipo search "Chengdu 5 years experience fullstack developer familiar with Solidity and Go"
+# See which categories / cities are available
+hipo jobs-meta
 ```
 
 ---
@@ -113,55 +110,40 @@ hipo search "Chengdu 5 years experience fullstack developer familiar with Solidi
 | `hipo token-sync [--refresh]` | Export token in Base64 format for web frontend debugging |
 | `hipo accounts list/current/switch/delete` | Multi-account management (isolated storage across multiple roles and emails) |
 
-### Candidate
+### Job Search
 | Command | Description |
 |---|---|
-| `hipo match-jobs [--json]` | Match active platform jobs against your resume, ranked by relevance score with breakdown |
-| `hipo resume-extract <file.pdf> [--out x.txt]` | Extract text from resume files locally (supports PDF, DOCX, TXT) |
-| `hipo resume-validate <resume.json>` | Validate JSON structure before import (verifies `duration_months`, projects integrity, etc.) |
-| `hipo resume-import --json <resume.json> [--attachment file.pdf]` | **Recommended**: Import structured resume JSON directly, optionally archiving original attachment |
-| `hipo resume-import --text <resume.txt>` | Upload raw resume text to platform backend AI parser for automatic structuring and import |
+| `hipo search-jobs [--city 成都] [--province 四川] [--role 中小学教师] [--keyword 心内科] [--limit 50] [--json]` | **Search open jobs by city + job category** (MCP tool `search_jobs`). Returns `total`, `subscribed`, `items` (title / company / city / province / job category / education / headcount / publish & deadline dates / original announcement link) |
+| `hipo jobs-meta [--json]` | Job pool overview: total open jobs, counts by category (`roleCounts`), counts by city (`cityCounts`, top 60). MCP tool `jobs_meta` |
 
-### Employer
-| Command | Description |
-|---|---|
-| `hipo company create --name "name" [--desc "intro"] [--default]` | Create an employer company profile (supports setting as default) |
-| `hipo company set-default <company_id>` | Set a specific company as the default employer entity |
-| `hipo company list` | List all companies and check current default under the employer account |
-| `hipo publish-job --title x --text "..." [--salary-currency USDT] [--json file]` | Post a job opening (supports multiple currencies CNY/USDT/USD/EUR/GBP/AUD/SGD, structured criteria, and negotiable salary) |
-| `hipo close-job <job_id>` | Close an active job opening (closed positions are excluded from candidate searches and matching) |
-| `hipo search "natural language query" [--max n]` | Search candidate profiles and experiences directly using natural language queries |
-| `hipo match-candidates --text "..." / --json cond.json / --job <id>` | Multi-dimensional candidate matching (combines hard skill filters with semantic vector search) |
-| `hipo market --keyword python [--industry tech]` | Talent supply & demand market intelligence for skills and industries |
-| `hipo stats` | Platform overview statistics (open positions, candidate demographics, etc.) |
+> **Free vs. Subscriber**: unsubscribed users only get the **first 3 results** (with a subscription hint); subscribed users (active membership / active similar-jobs subscription) get all matching jobs (up to `--limit`, max 200).
+>
+> Same backend capability as the [hipo-mcp](https://github.com/sexylin/hipo-mcp) `search_jobs` / `jobs_meta` tools — the CLI calls them via the MCP protocol using the local OAuth token.
 
 ### Operations & End-to-End Diagnostics
 | Command | Description |
 |---|---|
-| `hipo healthcheck` | Health diagnostics: checks API / MCP / OAuth metadata / Embedding connectivity |
-| `hipo e2e` | Full end-to-end smoke test: Token verification → REST /auth/me → MCP session → protected tool execution |
+| `hipo healthcheck` | Health diagnostics: checks API / MCP / OAuth metadata connectivity |
+| `hipo e2e` | Full end-to-end smoke test: token verification → REST /auth/me → MCP session → `search_jobs` call |
 
 > Add `--help` to any command to view available options. Most commands support `--json` output for easy integration into automated scripts and agents.
 
 ---
 
-## 📄 Best Practices for Resume Import
-
-### 1. Recommended: `--json` (with Standalone Projects & Original Attachment)
-Use your local LLM or Agent to structure your resume into JSON format (refer to `examples/resume.example.json`), paying special attention to:
-- **`projects`**: Standalone projects, open-source work, and commercial deliveries (treated and displayed as first-class citizens);
-- **`work_experiences`**: Responsibilities, achievements, tech stack, and exact `duration_months` (used for calculating total work experience);
-- **`--attachment`**: Include original local PDF/Word files for secure cloud storage and employer preview.
+## 🧪 Usage Examples
 
 ```bash
-hipo resume-import --json my_resume.json --attachment my_resume.pdf
-```
+# 1) Authorize
+hipo login
 
-### 2. Text Parsing: `--text`
-If you prefer not to prepare JSON manually, you can extract plain text and let the backend AI parse it automatically:
-```bash
-hipo resume-extract my_resume.pdf --out resume.txt
-hipo resume-import --text resume.txt
+# 2) See available cities and categories
+hipo jobs-meta
+
+# 3) Search primary/secondary school teacher jobs in Chengdu
+hipo search-jobs --city 成都 --role 中小学教师
+
+# 4) Search cardiologist jobs nationwide (JSON output)
+hipo search-jobs --role 临床医师 --keyword 心内科 --json
 ```
 
 ---
@@ -173,7 +155,7 @@ git clone git@github.com:sexylin/hipowork-cli.git
 cd hipowork-cli
 
 python3 -m venv .venv
-.venv/bin/pip install -e .[resume]
+.venv/bin/pip install -e .
 
 # Run full test suite
 .venv/bin/python -m unittest discover -s tests

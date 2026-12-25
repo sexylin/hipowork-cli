@@ -219,6 +219,20 @@ def ensure_valid_token(store: TokenStore, account_id: str | None = None,
 
 # ============ MCP / API 客户端入口 ============
 
+def get_access_token(store: TokenStore | None = None,
+                     account_id: str | None = None,
+                     force_refresh: bool = False) -> str:
+    """确保拿到未过期的 access_token（过期自动刷新），返回 token 字符串。
+
+    原来在 hipo_mcp_client.py 里，随岗位检索改造搬到 hipo_auth。
+    """
+    store = store or TokenStore()
+    if not store.exists():
+        raise ValueError("未找到 token 仓库，请先运行 hipo authorize 完成授权。")
+    tokens = ensure_valid_token(store, account_id=account_id, force=force_refresh)
+    return tokens["access_token"]
+
+
 def build_authorizer(store: TokenStore, account_id: str | None = None):
     """构造 mcp SDK 的 OAuthClientProvider，复用仓库中的 token。
 
@@ -229,7 +243,7 @@ def build_authorizer(store: TokenStore, account_id: str | None = None):
         from mcp.client.auth import OAuthClientProvider
     except ImportError as exc:  # pragma: no cover
         raise ImportError("需要 mcp SDK：pip install -r requirements.txt") from exc
-    raise NotImplementedError("多账户/复用式 authorizer 在 v1.1 提供；v1.0 请直接用 hipo_mcp_client.py")
+    raise NotImplementedError("多账户/复用式 authorizer 在 v1.1 提供；v1.0 请直接用 hipo_mcp_tools.call_tool")
 
 
 def api_request(method: str, path: str, token: str | None = None, body: dict | None = None,

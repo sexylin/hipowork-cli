@@ -1,4 +1,4 @@
-"""HiPo Work 服务连通性检查（API / MCP / Embedding / OAuth metadata）。
+"""HiPo Work 服务连通性检查（API / MCP / OAuth metadata）。
 
 只做连通性 + 基本响应校验，不做业务写操作。
 
@@ -30,12 +30,10 @@ ENDPOINTS = [
      "GET", "https://mcp.hipowork.com/.well-known/oauth-authorization-server", None),
     ("OAuth protected resource metadata",
      "GET", "https://mcp.hipowork.com/.well-known/oauth-protected-resource/mcp", None),
-    # Embedding 服务无公网反代，仅服务器本机可达；从客户端探测通常失败，仅作提示
-    ("Embedding 服务 /health (仅服务器本机)", "GET", "http://127.0.0.1:8002/health", None),
 ]
 
 # 失败不阻断退出码的检查项（客户端机器上探测不到属正常）
-NON_BLOCKING = {"Embedding 服务 /health (仅服务器本机)"}
+NON_BLOCKING: set[str] = set()
 
 
 def _request(method: str, url: str, token: str | None, timeout: int) -> tuple[int, str, str]:
@@ -64,7 +62,7 @@ def main() -> int:
     token = ""
     try:
         if store.exists():
-            from hipo_mcp_client import get_access_token
+            from hipo_auth import get_access_token
             token = get_access_token(store)
     except Exception as exc:  # noqa: BLE001
         print(f"⚠️  token 仓库读取失败（仍继续检查公开端点）: {exc}", file=sys.stderr)

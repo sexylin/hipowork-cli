@@ -1,12 +1,12 @@
-"""HiPo Work CLI — 面向求职者和招聘方的命令行工具集。
+"""HiPo Work CLI — 事业单位/公务员/教师/医护在招岗位检索命令行工具。
 
-安装后提供 `hipo` 命令（等价于仓库根目录时代的 hipo.py）：
+安装后提供 `hipo` 命令：
 
-    hipo authorize --role candidate
-    hipo match-jobs
-    hipo publish-job --json examples/job.example.json
+    hipo authorize
+    hipo search-jobs --city 成都 --role 中小学教师
+    hipo jobs-meta
 
-scripts/ 下 16 个子命令模块通过 hipo CLI 统一调度。
+scripts/ 下的子命令模块通过 hipo CLI 统一调度。
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-__version__ = "0.3.2"
+__version__ = "0.4.0"
 
 SCRIPTS_DIR = Path(__file__).resolve().parent / "scripts"
 
@@ -27,17 +27,8 @@ COMMANDS = {
     "refresh": "hipo_token_refresh",
     "token-sync": "hipo_token_sync",
     "accounts": "hipo_accounts",
-    "match-jobs": "hipo_match_jobs",
-    "company": "hipo_company",
-    "publish-job": "hipo_publish_job",
-    "close-job": "hipo_close_job",
-    "search": "hipo_search_candidates",
-    "match-candidates": "hipo_match_candidates",
-    "market": "hipo_market",
-    "stats": "hipo_stats",
-    "resume-extract": "hipo_resume_extract",
-    "resume-validate": "hipo_resume_validate",
-    "resume-import": "hipo_resume_import",
+    "search-jobs": "hipo_search_jobs",
+    "jobs-meta": "hipo_jobs_meta",
     "healthcheck": "hipo_healthcheck",
     "e2e": "hipo_e2e",
 }
@@ -50,45 +41,32 @@ HELP = {
     "refresh": "强制刷新 token",
     "token-sync": "导出 token 到浏览器 localStorage（4 个 base64）",
     "accounts": "多账户管理（list/switch/delete）",
-    "match-jobs": "求职者：匹配岗位",
-    "company": "招聘方：企业主体管理（创建/设为默认/查询）",
-    "publish-job": "招聘方：发布岗位",
-    "close-job": "招聘方：关闭已发布的岗位",
-    "search": "招聘方：自然语言搜索候选人",
-    "match-candidates": "招聘方：结构化/自然语言匹配候选人",
-    "market": "招聘方：人才市场分析",
-    "stats": "平台统计",
-    "resume-extract": "简历文本提取（PDF/DOCX/TXT）",
-    "resume-validate": "简历 JSON 结构校验",
-    "resume-import": "简历导入（校验 + 写入）",
-    "healthcheck": "服务连通性检查（API/MCP/Embedding）",
+    "search-jobs": "按城市 + 岗位类别检索在招岗位",
+    "jobs-meta": "岗位库概览（类别 / 城市数量）",
+    "healthcheck": "服务连通性检查（API/MCP）",
     "e2e": "端到端冒烟测试",
 }
 
 # 需要前置授权的命令（帮助提示用）
 AUTH_REQUIRED = {
-    "status", "refresh", "token-sync", "accounts", "match-jobs", "publish-job",
-    "close-job", "search", "match-candidates", "market", "stats", "resume-import", "e2e",
+    "status", "refresh", "token-sync", "accounts", "search-jobs", "jobs-meta", "e2e",
 }
 
 
 def _print_help() -> None:
-    print("HiPo Work CLI — 统一入口")
+    print("HiPo Work CLI — 事业单位/公务员/教师/医护岗位检索")
     print("用法: hipo <command> [args...]\n")
-    print("认证与令牌:")
+    print("岗位检索:")
+    for k in ("search-jobs", "jobs-meta"):
+        print(f"  {k:<16} {HELP[k]}")
+    print("\n认证与令牌:")
     for k in ("login", "authorize", "status", "refresh", "token-sync", "accounts"):
-        print(f"  {k:<16} {HELP[k]}")
-    print("\n招聘方:")
-    for k in ("publish-job", "close-job", "search", "match-candidates", "market", "stats"):
-        print(f"  {k:<16} {HELP[k]}")
-    print("\n求职者:")
-    for k in ("match-jobs", "resume-extract", "resume-validate", "resume-import"):
         print(f"  {k:<16} {HELP[k]}")
     print("\n运维:")
     for k in ("healthcheck", "e2e"):
         print(f"  {k:<16} {HELP[k]}")
     print("\n任何命令都可用 --help 查看详细参数，例如:")
-    print("  hipo publish-job --help")
+    print("  hipo search-jobs --help")
     print("\n也可以直接运行 src/hipowork_cli/scripts/ 下的独立脚本（等价）。")
 
 
